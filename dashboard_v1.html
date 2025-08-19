@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard</title>
+  <!-- Place your styles here -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+body {
+  margin: 0;
+  background: #fcfcfc;
+  font-family: 'Inter', Arial, sans-serif;
+  color: #151515;
+}
+
+.top-bar {
+  background: #ff9800;
+  color: #000;
+  padding: 10px 0;
+  text-align: center;
+  font-size: 1rem;
+  position: relative;
+}
+
+.close-btn {
+  position: absolute;
+  right: 24px;
+  top: 10px;
+  border: none;
+  background: transparent;
+  font-size: 1.5rem;
+  color: #000;
+  cursor: pointer;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 40px auto 40px auto;
+  background: transparent;
+  padding: 0 32px 60px 32px;
+  position: relative;
+}
+
+.invite-btn {
+  position: absolute;
+  right: 32px;
+  top: 40px;
+  background: #ff9800;
+  color: #000;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+h1 {
+  margin-top: 0;
+  font-size: 2.5rem;
+  font-weight: 600;
+  margin-bottom: 0.25em;
+}
+
+.subtitle {
+  font-size: 1.1rem;
+  color: #2d2d2d;
+  margin-bottom: 40px;
+  font-weight: 500;
+}
+
+.section {
+  margin-bottom: 56px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  font-size: 1.13rem;
+  font-weight: 600;
+  margin-bottom: 2px;
+  gap: 7px;
+}
+
+.icon {
+  font-size: 1.2rem;
+  vertical-align: middle;
+}
+
+.section-desc {
+  color: #7d7d7d;
+  margin-bottom: 16px;
+  margin-left: 2px;
+}
+.section-desc.small {
+  font-size: 0.95rem;
+  margin-bottom: 16px;
+}
+
+.stats-row {
+  display: flex;
+  gap: 32px;
+  margin-bottom: 18px;
+}
+
+.stat-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 16px rgba(44, 44, 44, 0.07);
+  padding: 30px 32px 24px 32px;
+  min-width: 330px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.stat-title {
+  color: #252525;
+  font-weight: 500;
+  margin-bottom: 14px;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.stat-value {
+  font-size: 2.5rem;
+  font-weight: 500;
+  color: #1a1a1a;
+  margin-bottom: 12px;
+}
+
+.view-link {
+  color: #1890ff;
+  text-decoration: none;
+  font-size: 1rem;
+  font-weight: 500;
+  position: absolute;
+  bottom: 18px;
+  right: 32px;
+}
+
+.styled-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  margin-top: 12px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.styled-table thead {
+  background: #f9f9f9;
+}
+.styled-table th, .styled-table td {
+  padding: 16px 12px;
+  text-align: left;
+  font-size: 1rem;
+}
+.styled-table th {
+  font-weight: 600;
+}
+.styled-table tbody tr {
+  border-top: 1px solid #ededed;
+}
+.styled-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.status {
+  padding: 3px 10px 3px 4px;
+  border-radius: 5px;
+  font-weight: 500;
+  display: inline-block;
+  font-size: 1rem;
+}
+.status.good {
+  color: #16b366;
+  background: #f2fcf7;
+}
+.status.warning {
+  color: #ff9800;
+  background: #fff9ec;
+}
+.status.danger {
+  color: #ff4d4f;
+  background: #fff0f0;
+}
+
+.insight-row {
+  display: flex;
+  gap: 28px;
+  margin-top: 20px;
+}
+.insight-card {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 16px rgba(44,44,44,0.07);
+  padding: 30px 32px 24px 32px;
+  min-width: 265px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.insight-title {
+  font-weight: 500;
+  margin-bottom: 12px;
+  font-size: 1.07rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.insight-value {
+  font-size: 2.2rem;
+  font-weight: 500;
+  margin-bottom: 14px;
+}
+.add-quote-link {
+  color: #1890ff;
+  text-decoration: none;
+  font-size: 1rem;
+  font-weight: 500;
+  margin-top: auto;
+}
+@media (max-width: 900px) {
+  .container {
+    padding: 0 6vw;
+  }
+  .stats-row, .insight-row {
+    flex-direction: column;
+    gap: 18px;
+  }
+  .invite-btn {
+    right: 6vw;
+  }
+}
+
+  </style>
+    <body>
+      <div class="top-bar">
+        <span>Check out your actionable insights to see if you need to upgrade any of your batteries</span>
+        <button class="close-btn">&times;</button>
+      </div>
+      <div class="container">
+        <button class="invite-btn">Invite Team</button>
+        <h1 id="user-name">Hello, Sayak</h1>
+        <p class="subtitle" id="user-role">Developer, Amazon LAX9</p>
+        
+        <div class="section">
+          <div class="section-title">
+            <span class="icon">📦</span>
+            <span>Amazon ABE Open Quotes and Orders</span>
+          </div>
+          <p class="section-desc">Your pending quotes and orders that have yet to be shipped.</p>
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-title"><span class="icon">📄</span> Open Quotes</div>
+              <div class="stat-value" id="open-quotes-value">0</div>
+              <a class="view-link" href="#">View &rarr;</a>
+            </div>
+            <div class="stat-card">
+              <div class="stat-title"><span class="icon">📦</span> Open Orders</div>
+              <div class="stat-value" id="open-orders-value">0</div>
+              <a class="view-link" href="#">View &rarr;</a>
+            </div>
+          </div>
+        </div>
+        
+        <div class="section">
+          <div class="section-title">
+            <span class="icon">📦</span>
+            <span>ABE2 Product Summary</span>
+          </div>
+          <p class="section-desc small">This data may not be accurate and is for reference only.</p>
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Product Type</th>
+                <th>Quantity</th>
+              </tr>
+            </thead>
+            <tbody id="product-summary-tbody"></tbody>
+          </table>
+        </div>
+    
+        <div class="section">
+          <div class="section-title">
+            <span class="icon">🔋</span>
+            <span>ABE2 Battery Expiration by Batch</span>
+          </div>
+          <p class="section-desc small">These are the dates your batteries are set to expire.</p>
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Battery Type</th>
+                <th>Quantity</th>
+                <th>Expiration</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="battery-expiration-tbody">
+              <tr>
+                <td>Blade</td>
+                <td>10</td>
+                <td>Aug 2026</td>
+                <td><span class="status warning">&#9888; Upgrade</span></td>
+              </tr>
+              <tr>
+                <td>Blade</td>
+                <td>26</td>
+                <td>Sep 2025</td>
+                <td><span class="status warning">&#9888; Upgrade</span></td>
+              </tr>
+              <tr>
+                <td>POGO</td>
+                <td>30</td>
+                <td>Jun 2029</td>
+                <td><span class="status good">&#10004; Good</span></td>
+              </tr>
+              <tr>
+                <td>POGO</td>
+                <td>2</td>
+                <td>Aug 2029</td>
+                <td><span class="status good">&#10004; Good</span></td>
+              </tr>
+              <tr>
+                <td>POGO</td>
+                <td>2</td>
+                <td>Nov 2029</td>
+                <td><span class="status good">&#10004; Good</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+    
+        <div class="section">
+          <div class="section-title">
+            <span class="icon">📌</span>
+            <span>Actionable Insights</span>
+          </div>
+          <p class="section-desc small">
+            Based on the status of your batteries you have, we recommend replacing the following for safety and efficiency.
+          </p>
+          <div class="insight-row">
+            <div class="insight-card">
+              <div class="insight-title"><span class="status danger">&#10006;</span> Expired Batteries</div>
+              <div class="insight-value" id="expired-batteries-value">0</div>
+              <a href="#" class="add-quote-link">Add to Quote &rarr;</a>
+            </div>
+            <div class="insight-card">
+              <div class="insight-title"><span class="status warning">&#9888;</span> Batteries Expiring Soon</div>
+              <div class="insight-value" id="expiring-batteries-value">0</div>
+              <a href="#" class="add-quote-link">Add to Quote &rarr;</a>
+            </div>
+            <div class="insight-card">
+              <div class="insight-title"><span class="status good">&#10004;</span> No Batteries to Replace</div>
+              <div class="insight-value" id="no-replace-batteries-value">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <script>
+        // Close button functionality
+        document.querySelector('.close-btn').addEventListener('click', function() {
+          document.querySelector('.top-bar').style.display = 'none';
+        });
+
+        // Function to fetch data from an API
+        async function fetchData(url) {
+          try {
+            const response = await fetch(url);
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return await response.json();
+          } catch (error) {
+            console.error('Error fetching data:', error);
+            return null; // Return null or handle error gracefully
+          }
+        }
+
+        // Populate User Info
+        async function populateUserInfo() {
+          const user = await fetchData('https://jsonplaceholder.typicode.com/users/1');
+          if (user) {
+            document.getElementById('user-name').textContent = `Hello, ${user.name.split(' ')[0]}`; // Get first name
+            document.getElementById('user-role').textContent = `${user.company.catchPhrase}, ${user.address.city}`; // Simulate role/location
+          }
+        }
+
+        // Populate Open Quotes and Orders (simulated with posts)
+        async function populateOpenQuotesAndOrders() {
+          const posts = await fetchData('https://jsonplaceholder.typicode.com/posts');
+          if (posts) {
+            // Simulate open quotes and orders based on the number of posts
+            const openQuotes = posts.filter(post => post.id % 3 === 0).length; // Example logic
+            const openOrders = posts.filter(post => post.id % 5 === 0).length; // Example logic
+            document.getElementById('open-quotes-value').textContent = openQuotes;
+            document.getElementById('open-orders-value').textContent = openOrders;
+          }
+        }
+
+        // Populate Product Summary Table (simulated with todos)
+        async function populateProductSummary() {
+          const todos = await fetchData('https://jsonplaceholder.typicode.com/todos');
+          //console.log(todos);
+          const tbody = document.getElementById('product-summary-tbody');
+          if (todos) {
+            // Group todos by a simulated "product type" based on title
+            const productSummary = {};
+            todos.forEach(todo => {
+              let productType;
+              if (todo.title.includes('qui')) {
+                productType = 'Battery Blade Connector';
+              } else if (todo.title.includes('est')) {
+                productType = 'Battery Pogo Connector';
+              } else if (todo.title.includes('sunt')) {
+                productType = 'Charger - Blade Connector';
+              } else {
+                productType = 'Miscellaneous Item';
+              }
+
+              if (productSummary[productType]) {
+                productSummary[productType]++;
+              } else {
+                productSummary[productType] = 1;
+              }
+            });
+
+            for (const type in productSummary) {
+              const row = tbody.insertRow();
+              row.insertCell().textContent = type;
+              row.insertCell().textContent = productSummary[type];
+            }
+          } else {
+             // Fallback to static content if API fails
+             tbody.innerHTML = `
+                <tr><td>Battery Blade Connector</td><td>30</td></tr>
+                <tr><td>Battery Pogo Connector</td><td>40</td></tr>
+                <tr><td>Charger - Blade Connector</td><td>70</td></tr>
+                <tr><td>Charger - Pogo Connector</td><td>10</td></tr>
+                <tr><td>DTG Power Retrofit Kit</td><td>10</td></tr>
+                <tr><td>Problem Solver Cart</td><td>30</td></tr>
+            `;
+          }
+        }
+
+        // Populate Battery Expiration Table (simulated with custom data)
+        // Function to determine battery status and format expiration date
+        function getBatteryStatus(expirationDateString) {
+            const today = new Date();
+            // Set today to the first day of the current month for month-based comparison
+            today.setDate(1);
+            today.setHours(0, 0, 0, 0);
+
+            const expirationDate = new Date(expirationDateString);
+            // Set expiration date to the first day of its month for consistent comparison
+            expirationDate.setDate(1);
+            expirationDate.setHours(0, 0, 0, 0);
+
+            // Using current date from the prompt: Wednesday, July 30, 2025
+            const currentYear = 2025;
+            const currentMonth = 6; // July (0-indexed)
+
+            // Get month and year for comparison. Date objects handle month overflow correctly.
+            const twoMonthsFromNow = new Date(currentYear, currentMonth + 2, 1);
+            const fourMonthsFromNow = new Date(currentYear, currentMonth + 4, 1);
+
+            let status = { className: 'good', text: 'Good', icon: '&#10004;' };
+
+            // Check if expired (expiration date is before current date)
+            if (expirationDate < new Date(currentYear, currentMonth, 1)) {
+                status = { className: 'danger', text: 'Expired', icon: '&#10006;' };
+            }
+            // Check if expiring soon (within next 2 months)
+            else if (expirationDate < twoMonthsFromNow) {
+                status = { className: 'warning', text: 'Upgrade (Soon)', icon: '&#9888;' };
+            }
+            // Check if expiring in the next 4 months (example of another warning tier)
+            else if (expirationDate < fourMonthsFromNow) {
+                 status = { className: 'warning', text: 'Upgrade (Med)', icon: '&#9888;' };
+            }
+
+            const options = { year: 'numeric', month: 'short' };
+            const formattedExpiration = expirationDate.toLocaleDateString('en-US', options);
+
+            return { formattedExpiration, status };
+        }
+
+
+        // Populate Battery Expiration Table (dynamically from API)
+        async function populateBatteryExpiration() {
+            // !!! IMPORTANT: Replace 'YOUR_BIN_ID_HERE' with your actual Bin ID from JSONBin.io !!!
+            const batteryData = await fetchData('https://api.jsonbin.io/v3/b/688b022dae596e708fbea1b6/latest'); // Example ID, replace with yours
+            const tbody = document.getElementById('battery-expiration-tbody');
+            tbody.innerHTML = ''; // Clear existing static content
+
+            if (batteryData && batteryData.record && Array.isArray(batteryData.record)) {
+                let expiredCount = 0;
+                let expiringSoonCount = 0;
+                let goodCount = 0;
+
+                batteryData.record.forEach(battery => {
+                    const { formattedExpiration, status } = getBatteryStatus(battery.expirationDate);
+
+                    const row = tbody.insertRow();
+                    row.insertCell().textContent = battery.type;
+                    row.insertCell().textContent = battery.quantity;
+                    row.insertCell().textContent = formattedExpiration;
+                    const statusCell = row.insertCell();
+                    statusCell.innerHTML = `<span class="status ${status.className}">${status.icon} ${status.text}</span>`;
+
+                    // Update counts for actionable insights
+                    if (status.className === 'danger') {
+                        expiredCount += battery.quantity;
+                    } else if (status.className === 'warning') {
+                        expiringSoonCount += battery.quantity;
+                    } else if (status.className === 'good') {
+                        goodCount += battery.quantity;
+                    }
+                });
+
+                // Update the actionable insights cards
+                document.getElementById('expired-batteries-value').textContent = expiredCount;
+                document.getElementById('expiring-batteries-value').textContent = expiringSoonCount;
+                document.getElementById('no-replace-batteries-value').textContent = goodCount; // Can be total good batteries, or 0 if all replaced
+            } else {
+                console.warn("Could not fetch battery data or data format is incorrect. Using fallback.");
+                // Fallback to the original hardcoded data if API call fails
+                const fallbackBatteryData = [
+                    { type: "Blade", quantity: 10, expiration: "Aug 2025", status: "warning" },
+                    { type: "Blade", quantity: 26, expiration: "Sep 2025", status: "warning" },
+                    { type: "POGO", quantity: 30, expiration: "Jun 2029", status: "good" },
+                    { type: "POGO", quantity: 2, expiration: "Aug 2029", status: "good" },
+                    { type: "POGO", quantity: 2, expiration: "Nov 2029", status: "good" }
+                ];
+
+                let expiredCount = 0;
+                let expiringSoonCount = 0;
+                let goodCount = 0;
+
+                fallbackBatteryData.forEach(battery => {
+                    const row = tbody.insertRow();
+                    row.insertCell().textContent = battery.type;
+                    row.insertCell().textContent = battery.quantity;
+                    row.insertCell().textContent = battery.expiration;
+                    const statusCell = row.insertCell();
+                    let statusIcon = '';
+                    if (battery.status === 'warning') statusIcon = '&#9888;';
+                    if (battery.status === 'good') statusIcon = '&#10004;';
+                    if (battery.status === 'danger') statusIcon = '&#10006;'; // Not in current fallback but good to have
+                    statusCell.innerHTML = `<span class="status ${battery.status}">${statusIcon} ${battery.status === 'good' ? 'Good' : (battery.status === 'warning' ? 'Upgrade' : 'Expired')}</span>`;
+
+                    // Update counts for actionable insights based on fallback
+                    if (battery.status === 'danger') {
+                        expiredCount += battery.quantity;
+                    } else if (battery.status === 'warning') {
+                        expiringSoonCount += battery.quantity;
+                    } else if (battery.status === 'good') {
+                        goodCount += battery.quantity;
+                    }
+                });
+
+                document.getElementById('expired-batteries-value').textContent = expiredCount;
+                document.getElementById('expiring-batteries-value').textContent = expiringSoonCount;
+                document.getElementById('no-replace-batteries-value').textContent = goodCount;
+            }
+        }
+
+
+        // Call all functions to populate data when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+          populateUserInfo();
+          populateOpenQuotesAndOrders();
+          populateProductSummary();
+          populateBatteryExpiration(); // This also populates the insights section
+        });
+      </script>
+</body>
+</html>

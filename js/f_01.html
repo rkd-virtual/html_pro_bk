@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quote and Order Listing</title>
+    <style>
+        /* Base styles for all screen sizes (desktop-first approach) */
+        body {
+            margin: 100px;
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fdff;
+            color: #2c3e50;
+        }
+        .tab-nav {
+            display: flex;
+            gap: 12px;
+            border-radius: 8px;
+            padding: 6px;
+            width: fit-content;
+        }
+        .tab-button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #f8f9fa;
+            color: #495057;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: normal;
+            transition: all 0.2s ease;
+        }
+        .tab-nav button {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 500;
+            background-color: transparent;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .tab-button.active {
+            background-color: #ffffff;
+            color: #000000;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        .count-badge {
+            background-color: #ffc107;
+            color: #333333;
+            font-weight: bold;
+            padding: 2px 4px;
+            border-radius: 20px;
+            min-width: 13px;
+            text-align: center;
+        }
+        .tab-content {
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+            min-height: 200px;
+            background-color: #fff;
+            border-radius: 8px;
+            /* Added for responsive table scroll */
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            /* Added for responsive table scroll */
+            min-width: 600px;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #fff;
+        }
+        .total-row td {
+            font-weight: bold;
+        }
+        .odd-group {
+            background-color: #f8f8f8;
+            border-left-color: #556cd6;
+        }
+        .even-group {
+            background-color: #ffffff;
+        }
+        .total-row.odd-group td,
+        .total-row.even-group td {
+            background-color: #e9e9e9;
+        }
+        .status-open {
+            background-color: #e6f9e6;
+            padding: 4px 8px;
+            border-radius: 14px;
+            display: inline-block;
+            font-size: 12px;
+        }
+        .status-close {
+            background-color: #f9e6e6;
+            padding: 4px 8px;
+            border-radius: 14px;
+            display: inline-block;
+            font-size: 12px;
+        }
+        #loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #f6ca19;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 0.9s linear infinite;
+            z-index: 10;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .td-main-row {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a237e;
+            background: rgba(0, 0, 0, 0.02);
+            position: relative;
+            border-left: 4px solid #556cd6;
+            padding-left: 12px;
+            box-sizing: border-box;
+        }
+        #orderTable .item-description,
+        #quoteTable .item-description {
+            font-size: 12px;
+            color: #6c757d;
+            text-align: left;
+            margin-top: 2px;
+        }
+        #orderTable .item-name,
+        #quoteTable .item-name {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 4px;
+            text-align: left;
+            font-size: 14px;
+        }
+        #orderTable .item-qty,
+        #orderTable .item-price,
+        #orderTable .item-grand-total,
+        #orderTable .item-total{
+            font-size: 14px;
+            text-align: right;
+        }
+        #orderTable .item-status,
+        #quoteTable .item-status {
+            font-size: 14px;
+            text-align: center;
+        }
+        #quoteTable .item-qty,
+        #quoteTable .item-price,
+        #quoteTable .item-grand-total,
+        #quoteTable .item-total {
+            font-size: 14px;
+            text-align: right;
+        }
+        #orderTable .item-tracking {
+            font-size: 14px;
+            text-align: center;
+        }
+        #quoteTable .total-lebel,
+        #orderTable .total-lebel {
+            font-weight: 400;
+        }
+        .pagination-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        .pagination-info {
+            font-size: 14px;
+            color: #555;
+        }
+        .pagination-buttons button {
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #007bff;
+            transition: all 0.2s ease;
+            margin-left: 8px;
+        }
+        .pagination-buttons button:hover:not(:disabled) {
+            background-color: #e9ecef;
+        }
+        .pagination-buttons button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            color: #6c757d;
+        }
+        
+        /* ---------------------------------- */
+        /* --- Media Queries for Mobile --- */
+        /* ---------------------------------- */
+
+        /* Styles for screens up to 768px wide (tablets and phones) */
+        @media (max-width: 768px) {
+            body {
+                margin: 16px;
+                font-size: 14px;
+            }
+            .page-title {
+                font-size: 20px;
+            }
+            .tab-nav {
+                flex-direction: column;
+                width: 100%;
+                gap: 8px;
+            }
+            .tab-nav button {
+                width: 100%;
+                padding: 12px 18px;
+            }
+            .tab-button.active {
+                transform: translateY(0); /* Remove the lift effect on mobile */
+            }
+            th, td {
+                padding: 6px; /* Reduce padding to save space */
+                font-size: 12px;
+            }
+            .td-main-row {
+                font-size: 14px;
+            }
+            .pagination-info {
+                font-size: 12px;
+            }
+            .pagination-buttons button {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+            #orderTable .tracking-header,
+            #orderTable .item-tracking {
+                display: none;
+            }
+        }
+        
+        /* Styles for very small screens up to 480px wide (small phones) */
+        @media (max-width: 480px) {
+            /* Hide the price and total columns to save horizontal space */
+            #quoteTable .price-header,
+            #quoteTable .total-header,
+            #quoteTable .item-price,
+            #quoteTable .item-total {
+                display: none;
+            }
+            #orderTable .price-header,
+            #orderTable .total-header,
+            #orderTable .item-price,
+            #orderTable .item-total {
+                display: none;
+            }
+            .pagination-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .pagination-buttons {
+                display: flex;
+                justify-content: center;
+                width: 100%;
+            }
+            .pagination-buttons button {
+                width: 50%;
+                margin: 0 4px;
+            }
+        }
+    </style>
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+    <h2 class="page-title" id="page-title"></h2>
+    
+    <div id="loader"></div>
+
+    <div id="main-content" style="display: none;">
+        <div class="tab-nav">
+            <button class="tab-button active" onclick="showTab('quote')">
+                <span>Quotes</span>
+                <span id="quote-count" class="count-badge"></span>
+            </button>
+            <button class="tab-button" onclick="showTab('order')">
+                <span>Orders</span>
+                <span id="order-count" class="count-badge"></span>
+            </button>
+        </div>
+    
+        <div id="quote-content" class="tab-content active">
+            <table id="quoteTable">
+                <thead>
+                    <tr>
+                        <th style="width: 50%;">Items</th>
+                        <th style="text-align: right;">Qty.</th>
+                        <th style="text-align: right;">Price</th>
+                        <th style="text-align: right;">Total</th>
+                        <th style="text-align: center;">Status</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <div class="pagination-controls">
+                <span id="quote-pagination-info" class="pagination-info"></span>
+                <div class="pagination-buttons">
+                    <button id="quote-prev-btn" onclick="changePage('quote', -1)" disabled>Previous</button>
+                    <button id="quote-next-btn" onclick="changePage('quote', 1)" disabled>Next</button>
+                </div>
+            </div>
+        </div>
+    
+        <div id="order-content" class="tab-content">
+            <table id="orderTable">
+                <thead>
+                    <tr>
+                        <th style="width: 50%;">Items</th>
+                        <th style="text-align: right;">Qty.</th>
+                        <th style="text-align: right;">Price</th>
+                        <th style="text-align: right;">Total</th>
+                        <th style="text-align: center;">Status</th>
+                        <th style="text-align: center;">Tracking</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>                
+            </table>
+            <div class="pagination-controls">
+                <span id="order-pagination-info" class="pagination-info"></span>
+                <div class="pagination-buttons">
+                    <button id="order-prev-btn" onclick="changePage('order', -1)" disabled>Previous</button>
+                    <button id="order-next-btn" onclick="changePage('order', 1)" disabled>Next</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>        
+
+// Global variables to store fetched data and current page
+let quotesData = null;
+let ordersData = null;
+let currentQuotePage = 1;
+let currentOrderPage = 1;
+const PAGE_SIZE = 5; // Assuming the API returns 5 items per page based on your previous JSON
+
+const API_BASE = "https://dtgproject.onrender.com/api/account-data";
+let ACCOUNT_NAME = null;
+
+const getAccountName = () => {
+    try {
+        const memData = localStorage.getItem('_ms-mem');
+        if (memData) {
+            const parsedData = JSON.parse(memData);
+            const accountName = parsedData?.customFields?.['amazon-site'];
+            if (accountName) {
+                return encodeURIComponent(accountName);
+            }
+        }
+    } catch (error) {
+        console.error('Error reading from localStorage:', error);
+    }
+    return null;
+};
+
+const initializeAccount = () => {
+    ACCOUNT_NAME = getAccountName();
+    const pageTitleElement = document.getElementById('page-title');
+    if (ACCOUNT_NAME) {
+        const displayName = decodeURIComponent(ACCOUNT_NAME);
+        if (pageTitleElement) pageTitleElement.textContent = displayName;
+    } else {
+        const defaultAccount = 'Amazon DEN2';
+        ACCOUNT_NAME = encodeURIComponent(defaultAccount);
+        if (pageTitleElement) pageTitleElement.textContent = defaultAccount;
+        console.warn('Account name not found in localStorage, using fallback:', defaultAccount);
+    }
+};
+
+// Function to fetch data for a specific type (quotes or orders) and page
+const fetchData = async (accountName, dataType, page) => {
+    try {
+        const url = `${API_BASE}?account_name=${accountName}&type=${dataType}&page=${page}&page_size=${PAGE_SIZE}`;
+        console.log(`Fetching ${dataType} data from: ${url}`);
+        const response = await fetch(url);
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`HTTP error! Status: ${response.status} - ${errorText}`);
+        }
+        const data = await response.json();
+        console.log(`Successfully fetched ${dataType} data for page ${page}:`, data);
+        return data;
+    } catch (error) {
+        console.error(`Could not fetch ${dataType} data for page ${page}:`, error);
+        document.getElementById('loader').textContent = `Failed to load ${dataType} data. Please check the API or your network connection. Error: ${error.message}`;
+        return null;
+    }
+};
+
+// --- Function to generate quote table rows ---
+function createQuoteTableRows() {
+    const tableBody = document.querySelector('#quoteTable tbody');
+    tableBody.innerHTML = '';
+
+    if (!quotesData || !Array.isArray(quotesData.quotes)) {
+        console.warn('Quotes data is not available or not in expected format.');
+        tableBody.innerHTML = '<tr><td colspan="5">No quotes data available.</td></tr>';
+        updatePaginationControls('quote', 0, 0, 0);
+        return;
+    }
+    
+    let groupIndex = 0;
+    quotesData.quotes.forEach(quote => {
+        const groupClass = (groupIndex % 2 === 0) ? 'even-group' : 'odd-group';
+        
+        const quoteHeaderRow = document.createElement('tr');
+        quoteHeaderRow.classList.add(groupClass);
+        quoteHeaderRow.innerHTML = `<td colspan="5" class="td-main-row">Quote#: ${quote.name || 'N/A'}</td>`;
+        tableBody.appendChild(quoteHeaderRow);
+
+        let totalQuotePrice = 0;
+
+        if (quote.lines && quote.lines.length > 0) {
+            quote.lines.forEach(line => {
+                const row = document.createElement('tr');
+                row.classList.add(groupClass);
+                const linePrice = parseFloat(line.price) || 0;
+                const lineQty = parseFloat(line.qty) || 0;
+                const lineTotal = linePrice * lineQty;
+                totalQuotePrice += lineTotal;
+                
+                const statusClass = (quote.status === 'Open') ? 'status-open' : 'status-close';
+
+                row.innerHTML = `
+                    <td style="text-align:left;">
+                        <span class="item-name">${line.name || 'N/A'}</span>
+                        ${line.description ? `<br><span class="item-description">${line.description}</span>` : ''}
+                    </td>
+                    <td class="item-qty">${lineQty || 'N/A'}</td>
+                    <td class="item-price">${linePrice.toFixed(2)}</td>
+                    <td class="item-total">${lineTotal.toFixed(2)}</td>
+                    <td class="item-status"><span class="${statusClass}">${quote.status || 'N/A'}</span></td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            const totalRow = document.createElement('tr');
+            totalRow.classList.add('total-row', groupClass);
+            totalRow.innerHTML = `
+                <td colspan="3" class="total-lebel">Total</td>
+                <td class="item-grand-total">${totalQuotePrice.toFixed(2)}</td>
+                <td></td>
+            `;
+            tableBody.appendChild(totalRow);
+        }
+        
+        groupIndex++;
+    });
+    updatePaginationControls('quote', quotesData.page, quotesData.page_size, quotesData.total_quotes);
+}
+
+// --- Function to generate order table rows ---
+function createOrderTableRows() {
+    const tableBody = document.querySelector('#orderTable tbody');
+    tableBody.innerHTML = '';
+    
+    if (!ordersData || !Array.isArray(ordersData.orders)) {
+        console.warn('Orders data is not available or not in expected format.');
+        tableBody.innerHTML = '<tr><td colspan="6">No orders data available.</td></tr>';
+        updatePaginationControls('order', 0, 0, 0);
+        return;
+    }
+
+    let groupIndex = 0;
+    ordersData.orders.forEach(order => {
+        const groupClass = (groupIndex % 2 === 0) ? 'even-group' : 'odd-group';
+
+        const orderHeaderRow = document.createElement('tr');
+        orderHeaderRow.classList.add(groupClass);
+        orderHeaderRow.innerHTML = `<td colspan="6" class="td-main-row">Order: ${order.name || 'N/A'}</td>`;
+        tableBody.appendChild(orderHeaderRow);
+
+        let totalOrderPrice = 0;
+
+        if (order.lines && order.lines.length > 0) {
+            order.lines.forEach(line => {
+                const row = document.createElement('tr');
+                row.classList.add(groupClass);
+                const linePrice = parseFloat(line.price) || 0;
+                const lineQty = parseFloat(line.qty) || 0;
+                const lineTotal = linePrice * lineQty;
+                totalOrderPrice += lineTotal;
+                
+                const statusClass = (order.status === 'Open') ? 'status-open' : 'status-close';
+                row.innerHTML = `
+                    <td style="text-align:left;">
+                        <span class="item-name">${line.name || 'N/A'}</span>
+                        ${line.description ? `<br><span class="item-description">${line.description}</span>` : ''}
+                    </td>
+                    <td class="item-qty">${lineQty || 'N/A'}</td>
+                    <td class="item-price">${linePrice.toFixed(2)}</td>
+                    <td class="item-total">${lineTotal.toFixed(2)}</td>
+                    <td class="item-status"><span class="${statusClass}">${order.status || 'N/A'}</span></td>
+                    <td class="item-tracking">N/A</td>
+                `;
+                tableBody.appendChild(row);
+            });
+            const totalRow = document.createElement('tr');
+            totalRow.classList.add('total-row', groupClass);
+            totalRow.innerHTML = `
+                <td colspan="3" class="total-lebel">Total</td>
+                <td class="item-grand-total">${totalOrderPrice.toFixed(2)}</td>
+                <td colspan="2"></td>
+            `;
+            tableBody.appendChild(totalRow);
+        }
+        groupIndex++;
+    });
+    updatePaginationControls('order', ordersData.page, ordersData.page_size, ordersData.total_orders);
+}
+
+// --- Function to update pagination controls ---
+function updatePaginationControls(type, currentPage, pageSize, totalItems) {
+    const infoSpan = document.getElementById(`${type}-pagination-info`);
+    const prevBtn = document.getElementById(`${type}-prev-btn`);
+    const nextBtn = document.getElementById(`${type}-next-btn`);
+
+    const startItem = (currentPage - 1) * pageSize + 1;
+    const endItem = Math.min(currentPage * pageSize, totalItems);
+
+    if (totalItems > 0) {
+        infoSpan.textContent = `Showing ${startItem} to ${endItem} of ${totalItems} ${type}`;
+    } else {
+        infoSpan.textContent = `No ${type} to display`;
+    }
+
+    prevBtn.disabled = (currentPage <= 1);
+    nextBtn.disabled = (currentPage * pageSize >= totalItems);
+}
+
+// --- Function to handle page changes ---
+async function changePage(type, direction) {
+    const loader = document.getElementById('loader');
+    const mainContent = document.getElementById('main-content');
+    
+    loader.style.display = 'block';
+    mainContent.style.display = 'none';
+
+    if (type === 'quote') {
+        currentQuotePage += direction;
+        quotesData = await fetchData(ACCOUNT_NAME, 'quotes', currentQuotePage);
+        if (quotesData) {
+            createQuoteTableRows();
+        }
+    } else if (type === 'order') {
+        currentOrderPage += direction;
+        ordersData = await fetchData(ACCOUNT_NAME, 'orders', currentOrderPage);
+        if (ordersData) {
+            createOrderTableRows();
+        }
+    }
+
+    loader.style.display = 'none';
+    mainContent.style.display = 'block';
+}
+
+// --- Function to handle tab switching and URL update ---
+function showTab(tabId, updateUrl = true) {
+    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
+
+    document.querySelector(`.tab-button[onclick="showTab('${tabId}')"]`).classList.add('active');
+    document.getElementById(`${tabId}-content`).style.display = 'block';
+
+    // Update URL if requested
+    if (updateUrl) {
+        const newUrl = new URL(window.location.href);
+        newUrl.searchParams.set('tab', tabId);
+        window.history.pushState({ tab: tabId }, '', newUrl.toString());
+    }
+}
+
+// --- Initialize on page load ---
+document.addEventListener('DOMContentLoaded', async () => {
+    const loader = document.getElementById('loader');
+    const mainContent = document.getElementById('main-content');
+    
+    loader.style.display = 'block';
+    mainContent.style.display = 'none';
+
+    initializeAccount();
+    
+    // Determine initial tab from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialTab = urlParams.get('tab') || 'quote'; // Default to 'quote'
+
+    // Fetch initial data for page 1 for both tabs
+    const [fetchedQuotesData, fetchedOrdersData] = await Promise.all([
+        fetchData(ACCOUNT_NAME, 'quotes', currentQuotePage),
+        fetchData(ACCOUNT_NAME, 'orders', currentOrderPage)
+    ]);
+
+    if (fetchedQuotesData) {
+        quotesData = fetchedQuotesData;
+    }
+    if (fetchedOrdersData) {
+        ordersData = fetchedOrdersData;
+    }
+
+    if (quotesData && ordersData) {
+        document.getElementById('quote-count').textContent = quotesData.open_quotes || 0;
+        document.getElementById('order-count').textContent = ordersData.open_orders || 0;
+        
+        createQuoteTableRows();
+        createOrderTableRows();
+        
+        loader.style.display = 'none';
+        mainContent.style.display = 'block';
+        showTab(initialTab, false); // Pass false to prevent initial URL update
+    } else {
+        loader.style.display = 'block';
+        mainContent.style.display = 'none';
+    }
+});
+    </script>
+</body>
+</html>
